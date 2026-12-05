@@ -1,0 +1,44 @@
+
+name: Build JARVIS OFFICIAL APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'JARVIS_OFFICIAL_Android_Project.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip -o JARVIS_OFFICIAL_Android_Project.zip -d android-project
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Build APK
+        run: |
+          cd android-project
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-OFFICIAL-APK
+          path: android-project/app/build/outputs/apk/debug/app-debug.apk
+          
